@@ -1,4 +1,4 @@
-# OllieTap 1.26
+# OllieTap 1.26.1
 
 Juego de skate isométrico para móvil y navegador. [Jugar](https://frmoisesfr.github.io/ollietap2/)
 
