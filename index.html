@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06192e">
+<title>OllieTap</title>
+<link rel="icon" href="favicon-64.png">
+<link rel="apple-touch-icon" href="favicon-180.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#06192e;color:#fff4d7;font:600 15px system-ui,sans-serif}
+main{width:100%;height:100%;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:0}
+#cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:3vmin;background:radial-gradient(ellipse at 70% 120%,#008c92,transparent 58%),linear-gradient(145deg,#041126,#10396c);transition:opacity .25s}
+img{width:min(70vw,100vh,470px);max-height:40vh;object-fit:contain;animation:float 3s ease-in-out infinite}
+.track{width:min(56vw,64vh,300px);height:7px;transform:skewX(-20deg);background:#031c35}
+#bar{height:100%;background:#dbfa49;transform:scaleX(0);transform-origin:left;transition:transform .18s}
+#status{margin:0;text-align:center;max-width:85vw}
+@keyframes float{50%{transform:translateY(-1vmin)}}
+@media(prefers-reduced-motion:reduce){img{animation:none}}
+</style>
+</head>
+<body>
+<main><canvas id="game" tabindex="0" aria-label="OllieTap"></canvas></main>
+<div id="cover"><img src="OllieTap-logo.png" alt="OllieTap"><div class="track"><div id="bar"></div></div><p id="status" role="status">Preparando la pista…</p></div>
+<script src="Build/OllieTap-WebGL-1.25.loader.js"></script>
+<script>
+const game=document.getElementById("game"),cover=document.getElementById("cover");
+const message=document.getElementById("status"),bar=document.getElementById("bar");
+game.addEventListener("contextmenu",event=>event.preventDefault());
+// Native mobile text, with a frame budget for tablets and HiDPI desktops.
+const displayScale = Math.min(window.devicePixelRatio || 1, 3.5,
+  Math.max(1, Math.sqrt(4200000 / Math.max(1, innerWidth * innerHeight))));
+function failed(){message.textContent="No se pudo cargar OllieTap. Recarga la página para volver a intentarlo."}
+if(typeof createUnityInstance!=="function") failed();
+else createUnityInstance(game,{
+ dataUrl:"Build/OllieTap-WebGL-1.25.data.unityweb",
+ frameworkUrl:"Build/OllieTap-WebGL-1.25.framework.js.unityweb",
+ codeUrl:"Build/OllieTap-WebGL-1.25.wasm.unityweb",
+ streamingAssetsUrl:"StreamingAssets",
+ companyName:"frMoisesfr",productName:"OllieTap",productVersion:"1.25",
+ devicePixelRatio:displayScale,matchWebGLToCanvasSize:true,
+ autoSyncPersistentDataPath:true
+},progress=>{
+ bar.style.transform="scaleX("+progress+")";
+ message.textContent="Cargando pista · "+Math.floor(progress*100)+" %";
+}).then(()=>{cover.style.opacity="0";game.focus();setTimeout(()=>cover.remove(),300)}).catch(failed);
+</script>
+</body>
+</html>
